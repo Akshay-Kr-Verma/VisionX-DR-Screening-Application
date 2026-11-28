@@ -17,13 +17,18 @@ from app.routes.screening import router as screening_router
 from app.routes.admin import router as admin_router
 
 from app.dependencies.auth import get_current_user
+from app.services.seed_service import ensure_seed_data
 
 
 # --------------------------------------------------
-# Database table initialization
+# Database table initialization & demo seeding
 # --------------------------------------------------
 
 Base.metadata.create_all(bind=engine)
+try:
+    ensure_seed_data()
+except Exception as _seed_err:
+    print(f"[Startup] Warning during seed check: {_seed_err}")
 
 
 # --------------------------------------------------

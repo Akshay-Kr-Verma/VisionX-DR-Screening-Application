@@ -80,8 +80,9 @@ def register_user(
     user_data: RegisterRequest,
     db: Session = Depends(get_db)
 ):
+    clean_email = user_data.email.strip().lower()
     existing_user = db.query(User).filter(
-        User.email == user_data.email
+        User.email.ilike(clean_email)
     ).first()
 
     if existing_user:
@@ -95,8 +96,8 @@ def register_user(
     )
 
     new_user = User(
-        name=user_data.name,
-        email=user_data.email,
+        name=user_data.name.strip(),
+        email=clean_email,
         password_hash=hashed_password,
         role="patient"
     )
@@ -127,8 +128,15 @@ def register_user(
             detail=f"Unable to create patient account: {str(e)}"
         )
 
+    access_token = create_access_token(
+        user_id=new_user.id,
+        role=new_user.role
+    )
+
     return {
         "message": "Patient registered successfully",
+        "access_token": access_token,
+        "token_type": "bearer",
         "user": {
             "id": new_user.id,
             "name": new_user.name,
@@ -136,7 +144,9 @@ def register_user(
             "role": new_user.role
         },
         "patient": {
-            "patient_id": new_patient.patient_id
+            "id": new_patient.id,
+            "patient_id": new_patient.patient_id,
+            "name": new_patient.name
         }
     }
 
@@ -150,9 +160,16 @@ def login_user(
     login_data: LoginRequest,
     db: Session = Depends(get_db)
 ):
+    clean_email = login_data.email.strip().lower()
     user = db.query(User).filter(
-        User.email == login_data.email
+        User.email == clean_email
     ).first()
+
+    if not user:
+        # Fallback to case-insensitive match
+        user = db.query(User).filter(
+            User.email.ilike(clean_email)
+        ).first()
 
     if not user or not verify_password(
         login_data.password,

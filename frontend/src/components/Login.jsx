@@ -86,7 +86,8 @@ export default function Login({ onLogin }) {
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
-    if (!email || !password) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
       setError("Please enter your email and password.");
       return;
     }
@@ -98,7 +99,7 @@ export default function Login({ onLogin }) {
       const res = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email: cleanEmail, password })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -114,6 +115,7 @@ export default function Login({ onLogin }) {
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+    const cleanEmail = registerEmail.trim();
     if (!registerName.trim()) {
       setError("Please enter your full name.");
       return;
@@ -137,7 +139,7 @@ export default function Login({ onLogin }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: registerName.trim(),
-          email: registerEmail.trim(),
+          email: cleanEmail,
           password: registerPassword
         })
       });
@@ -145,8 +147,16 @@ export default function Login({ onLogin }) {
       if (!res.ok) {
         throw new Error(data.detail || "Registration failed.");
       }
+
+      // If token returned, automatically log the patient in immediately
+      if (data.access_token && data.user) {
+        onLogin(data.access_token, data.user);
+        return;
+      }
+
       setSuccess("Account created successfully! You may now sign in.");
-      setEmail(registerEmail.trim());
+      setEmail(cleanEmail);
+      setPassword(registerPassword);
       setIsRegistering(false);
     } catch (err) {
       setError(err.message);

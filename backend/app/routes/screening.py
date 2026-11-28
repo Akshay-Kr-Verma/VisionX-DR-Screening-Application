@@ -375,6 +375,7 @@ def get_my_screenings(
 @router.post("/predict/me")
 async def predict_my_screening(
     image: UploadFile = File(...),
+    eye_side: str = Form("Right Eye"),
     current_user: User = Depends(require_role("patient")),
     db: Session = Depends(get_db)
 ):
@@ -503,7 +504,8 @@ async def predict_screening_legacy(
 @router.get("/patient/{patient_id}")
 def get_patient_screenings(
     patient_id: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
 ):
     patient = db.query(Patient).filter(
         Patient.patient_id == patient_id
@@ -514,6 +516,20 @@ def get_patient_screenings(
             status_code=404,
             detail=f"Patient with ID {patient_id} not found"
         )
+
+    # Allow only authorized roles
+    if current_user.role not in ["patient", "staff", "doctor", "admin"]:
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have permission to access this resource"
+        )
+
+    # Patients can access only their own screening records
+    if current_user.role == "patient" and patient.user_id != current_user.id:
+        raise HTTPException(
+        status_code=403,
+        detail="You are not authorized to access this patient's records"
+    )
 
     screenings = (
         db.query(Screening)

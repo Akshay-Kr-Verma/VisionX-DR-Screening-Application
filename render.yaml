@@ -1,0 +1,42 @@
+services:
+  # ----------------------------------------------------
+  # VisionX-DR Backend (FastAPI + PyTorch + Grad-CAM)
+  # ----------------------------------------------------
+  - type: web
+    name: visionx-dr-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: FRONTEND_URL
+        sync: false
+
+  # ----------------------------------------------------
+  # VisionX-DR Frontend (React 19 + Vite)
+  # ----------------------------------------------------
+  - type: web
+    name: visionx-dr-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    plan: free
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false

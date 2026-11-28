@@ -24,3 +24,7 @@ backend/uploads/
 # OS
 .DS_Store
 Thumbs.db
+
+# Ensure TiDB CA certificate is tracked for cloud deployment
+!backend/certs/
+!backend/certs/isrgrootx1.pem
