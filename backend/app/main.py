@@ -64,15 +64,16 @@ app = FastAPI(
 # CORS configuration
 # --------------------------------------------------
 
-# Local development origins
+# Local and deployed frontend origins
 allowed_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "https://vision-x-dr-screening-application.vercel.app",
 ]
 
-# Add deployed frontend URL through environment variable
+# Add deployed frontend URL through environment variable if set
 frontend_url = os.getenv("FRONTEND_URL", "")
 
 if frontend_url:
@@ -81,7 +82,6 @@ if frontend_url:
         for url in frontend_url.split(",")
         if url.strip()
     ]
-
     allowed_origins.extend(deployed_origins)
 
 # Remove duplicate origins
@@ -90,6 +90,7 @@ allowed_origins = list(set(allowed_origins))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -3,6 +3,13 @@ import { Eye, Stethoscope, ClipboardList, User, Shield, ArrowRight, Lock, Mail, 
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
+const formatFetchError = (err) => {
+  if (err.message === "Failed to fetch" || err.name === "TypeError") {
+    return "Cannot reach the backend server. If using a free backend (e.g. Render), it may take ~45s to wake up on first load, or please verify your backend URL in Vercel.";
+  }
+  return err.message;
+};
+
 export default function Login({ onLogin }) {
   const [isRegistering, setIsRegistering] = useState(false);
   const [email, setEmail] = useState("");
@@ -78,7 +85,7 @@ export default function Login({ onLogin }) {
       }
       onLogin(data.access_token, data.user);
     } catch (err) {
-      setError(err.message);
+      setError(formatFetchError(err));
     } finally {
       setLoading(false);
     }
@@ -107,7 +114,7 @@ export default function Login({ onLogin }) {
       }
       onLogin(data.access_token, data.user);
     } catch (err) {
-      setError(err.message);
+      setError(formatFetchError(err));
     } finally {
       setLoading(false);
     }
@@ -159,7 +166,7 @@ export default function Login({ onLogin }) {
       setPassword(registerPassword);
       setIsRegistering(false);
     } catch (err) {
-      setError(err.message);
+      setError(formatFetchError(err));
     } finally {
       setLoading(false);
     }
