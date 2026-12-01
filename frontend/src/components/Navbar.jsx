@@ -1,37 +1,25 @@
-import React, { useState } from "react";
-import { Eye, LogOut, User, Shield, Stethoscope, ClipboardList, ChevronDown, Check } from "lucide-react";
+import React from "react";
+import { Eye, LogOut, User, Shield, Stethoscope, ClipboardList, BadgeCheck } from "lucide-react";
 
-export default function Navbar({
-  user,
-  onLogout,
-  onQuickSwitchRole,
-  activeRole
-}) {
-  const [showRoleMenu, setShowRoleMenu] = useState(false);
-
+export default function Navbar({ user, onLogout }) {
   const roleBadges = {
-    admin: { label: "System Admin", color: "badge-admin", icon: Shield },
-    doctor: { label: "Doctor / Retina Specialist", color: "badge-doctor", icon: Stethoscope },
-    staff: { label: "Screening Staff", color: "badge-staff", icon: ClipboardList },
-    patient: { label: "Patient Portal", color: "badge-patient", icon: User },
+    admin: { label: "System Administrator", color: "badge-admin", icon: Shield },
+    doctor: { label: "Retina Specialist / Ophthalmologist", color: "badge-doctor", icon: Stethoscope },
+    staff: { label: "Certified Screening Officer", color: "badge-staff", icon: ClipboardList },
+    patient: { label: "Patient Health Portal", color: "badge-patient", icon: User },
   };
 
   const currentRoleConfig = roleBadges[user?.role] || roleBadges.patient;
   const RoleIcon = currentRoleConfig.icon;
 
-  const demoAccounts = [
-    { role: "doctor", title: "Dr. Sarah Chen, MD", sub: "Doctor Triage & Clinical Notes" },
-    { role: "staff", title: "Alex Miller", sub: "Patient Registration & Fundus Upload" },
-    { role: "patient", title: "John Doe", sub: "Patient History & Report Download" },
-    { role: "admin", title: "System Administrator", sub: "User Management & System Analytics" },
-  ];
-
-  const handleSelectRole = (role) => {
-    setShowRoleMenu(false);
-    if (onQuickSwitchRole) {
-      onQuickSwitchRole(role);
-    }
-  };
+  const credentialLabel =
+    user?.nmc_number
+      ? `NMC: ${user.nmc_number}`
+      : user?.staff_license_id
+        ? `AHPC: ${user.staff_license_id}`
+        : user?.patient?.patient_id
+          ? `ID: ${user.patient.patient_id}`
+          : null;
 
   return (
     <header className="site-header">
@@ -43,50 +31,18 @@ export default function Navbar({
           </div>
           <div className="brand-titles">
             <span className="brand-name">VisionX-DR</span>
-            <span className="brand-tagline">Retinal Screening & Teleophthalmology</span>
+            <span className="brand-tagline">National Tele-Ophthalmology & Diabetic Retinopathy Screening</span>
           </div>
         </div>
 
-        {/* ACTIONS & USER BAR */}
+        {/* ACTIVE USER BAR */}
         <div className="header-user-controls">
-          {/* QUICK DEMO SWITCHER */}
-          <div className="quick-switch-dropdown-container">
-            <button
-              type="button"
-              className="btn-quick-switch"
-              onClick={() => setShowRoleMenu(!showRoleMenu)}
-              title="Switch demo account to preview different roles"
-            >
-              <RoleIcon size={16} />
-              <span className="switch-label">Switch Role Demo</span>
-              <ChevronDown size={14} />
-            </button>
-
-            {showRoleMenu && (
-              <div className="role-dropdown-menu">
-                <div className="dropdown-header">
-                  <span>Switch Role Persona</span>
-                </div>
-                {demoAccounts.map((acc) => (
-                  <button
-                    key={acc.role}
-                    type="button"
-                    className={`dropdown-item ${user?.role === acc.role ? "active-role" : ""}`}
-                    onClick={() => handleSelectRole(acc.role)}
-                  >
-                    <div className="item-left">
-                      <span className={`role-dot dot-${acc.role}`}></span>
-                      <div>
-                        <strong>{acc.title}</strong>
-                        <small>{acc.sub}</small>
-                      </div>
-                    </div>
-                    {user?.role === acc.role && <Check size={16} className="item-check" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {credentialLabel && (
+            <div className="navbar-cred-chip" title="Verified Healthcare Registry Identifier">
+              <BadgeCheck size={14} />
+              <span>{credentialLabel}</span>
+            </div>
+          )}
 
           {/* ACTIVE USER BADGE */}
           <div className="user-profile-badge">
@@ -106,7 +62,7 @@ export default function Navbar({
             type="button"
             className="btn-logout"
             onClick={onLogout}
-            title="Log out"
+            title="Sign out of VisionX Portal"
           >
             <LogOut size={16} />
             <span>Sign Out</span>

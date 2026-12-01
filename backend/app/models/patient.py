@@ -33,6 +33,17 @@ class Patient(Base):
         nullable=True
     )
 
+    # Indian Health Ecosystem Identifiers
+    aadhaar_number = Column(
+        String(30),
+        nullable=True
+    )
+
+    abha_id = Column(
+        String(50),
+        nullable=True
+    )
+
     date_of_birth = Column(
         Date,
         nullable=True

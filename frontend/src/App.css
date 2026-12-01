@@ -3,12 +3,16 @@
    ========================================================================== */
 
 :root {
-  --primary-50: #eff6ff;
-  --primary-100: #dbeafe;
-  --primary-500: #3b82f6;
-  --primary-600: #2563eb;
-  --primary-700: #1d4ed8;
-  --primary-900: #1e3a8a;
+  --primary-50: #f0fdfa;
+  --primary-100: #ccfbf1;
+  --primary-400: #2dd4bf;
+  --primary-500: #0d9488;
+  --primary-600: #0f766e;
+  --primary-700: #115e59;
+  --primary-900: #134e4a;
+
+  --navy-900: #0f172a;
+  --navy-800: #1e293b;
 
   --slate-50: #f8fafc;
   --slate-100: #f1f5f9;
@@ -114,13 +118,13 @@ button, input, select, textarea {
 .brand-logo-icon {
   width: 42px;
   height: 42px;
-  background: linear-gradient(135deg, #1e40af, #3b82f6);
+  background: linear-gradient(135deg, #0f172a, #0f766e);
   color: #ffffff;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
 }
 
 .brand-titles {
@@ -245,6 +249,20 @@ button, input, select, textarea {
 .dot-patient { background: #0284c7; }
 .dot-admin { background: #7c3aed; }
 
+.navbar-cred-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #f0fdfa;
+  color: #115e59;
+  border: 1px solid #99f6e4;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: monospace;
+}
+
 /* User badge */
 .user-profile-badge {
   display: flex;
@@ -365,64 +383,159 @@ button, input, select, textarea {
 }
 
 /* ==========================================================================
-   LOGIN SCREEN
+   CLINICAL LOGIN & ROLE-VERIFIED REGISTRATION PORTAL
    ========================================================================== */
 .login-screen-wrapper {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #f0fdf4 100%);
-  padding: 24px;
+  background: linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 50%, #e2e8f0 100%);
+  padding: 24px 16px;
 }
 
-.login-screen-container {
-  max-width: 1100px;
+.clinical-portal-layout {
+  max-width: 1160px;
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  gap: 28px;
-  align-items: stretch;
+  grid-template-columns: 430px 1fr;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--slate-200);
+  background: #ffffff;
+}
+
+.clinical-hero-panel {
+  background: linear-gradient(155deg, #0f172a 0%, #134e4a 60%, #0f766e 100%);
+  color: #ffffff;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hero-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+  font-size: 0.725rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ccfbf1;
+  margin-bottom: 18px;
+}
+
+.hero-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.hero-brand-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5eead4;
+  flex-shrink: 0;
+}
+
+.hero-brand-lockup h1 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.hero-brand-lockup p {
+  font-size: 0.78rem;
+  color: #99f6e4;
+  font-weight: 500;
+}
+
+.hero-lead-text {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.eligibility-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eligibility-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(15, 23, 42, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+}
+
+.elig-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+.elig-doc { background: #0284c7; }
+.elig-staff { background: #0d9488; }
+.elig-pat { background: #4f46e5; }
+
+.eligibility-item h4 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.eligibility-item p {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-trust-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trust-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ccfbf1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .login-form-card {
   background: #ffffff;
-  padding: 36px;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
-  border: 1px solid var(--slate-200);
+  padding: 36px 40px;
   display: flex;
   flex-direction: column;
-}
-
-.brand-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-.login-brand-icon {
-  width: 52px;
-  height: 52px;
-  background: linear-gradient(135deg, #1d4ed8, #3b82f6);
-  color: white;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
-
-.brand-header h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--slate-900);
-}
-
-.brand-header p {
-  font-size: 0.8rem;
-  color: var(--slate-500);
 }
 
 .auth-mode-toggle {
@@ -431,15 +544,16 @@ button, input, select, textarea {
   padding: 4px;
   border-radius: var(--radius-md);
   margin-bottom: 20px;
+  border: 1px solid var(--slate-200);
 }
 
 .btn-auth-toggle {
   flex: 1;
-  padding: 8px;
+  padding: 9px 12px;
   border: none;
   background: transparent;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--slate-600);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -448,14 +562,33 @@ button, input, select, textarea {
 
 .btn-auth-toggle.active {
   background: #ffffff;
-  color: var(--slate-900);
+  color: var(--primary-700);
   box-shadow: var(--shadow-sm);
+}
+
+.form-header-sub {
+  margin-bottom: 4px;
+}
+
+.form-header-sub h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--slate-900);
+}
+
+.form-header-sub p {
+  font-size: 0.82rem;
+  color: var(--slate-500);
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+}
+
+.reg-scroll-area {
+  gap: 12px;
 }
 
 .input-with-icon {
@@ -464,25 +597,19 @@ button, input, select, textarea {
   align-items: center;
 }
 
-.input-with-icon svg {
+.input-with-icon > svg {
   position: absolute;
   left: 12px;
   color: var(--slate-400);
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
   transition: opacity 0.15s;
 }
 
-/* Hide icon when input has focus or value */
 .input-with-icon input:focus ~ svg,
 .input-with-icon input:not(:placeholder-shown) ~ svg,
 .input-with-icon svg.icon-hidden {
   opacity: 0;
-}
-
-/* Re-order so SVG is after input in DOM — use CSS to show it before visually */
-.input-with-icon {
-  flex-direction: row;
 }
 
 .input-with-icon input {
@@ -490,128 +617,296 @@ button, input, select, textarea {
   width: 100%;
   position: relative;
   z-index: 2;
-  background: transparent;
-}
-
-.auth-footer-note {
-  margin-top: auto;
-  padding-top: 24px;
-  text-align: center;
-  font-size: 0.725rem;
-  color: var(--slate-400);
-}
-
-/* 1-Click Demo Personas Card */
-.login-demo-personas-card {
   background: #ffffff;
-  padding: 36px;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
-  border: 1px solid var(--slate-200);
-  display: flex;
-  flex-direction: column;
 }
 
-.demo-personas-header {
-  margin-bottom: 20px;
-}
-
-.demo-eyebrow {
-  display: inline-block;
-  font-size: 0.725rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--primary-600);
-  background: var(--primary-50);
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  margin-bottom: 6px;
-}
-
-.demo-personas-header h3 {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--slate-900);
-  margin-bottom: 6px;
-}
-
-.demo-personas-header p {
-  font-size: 0.85rem;
-  color: var(--slate-600);
-}
-
-.demo-cards-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.demo-persona-item {
-  padding: 16px;
-  border: 1.5px solid var(--slate-200);
-  border-radius: var(--radius-lg);
-  background: var(--slate-50);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-}
-
-.demo-persona-item:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary-500);
-  background: #ffffff;
-  box-shadow: var(--shadow-md);
-}
-
-.demo-item-header {
+.input-with-right-toggle {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  width: 100%;
 }
 
-.demo-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
+.input-with-right-toggle input {
+  padding-right: 40px;
+}
+
+.pwd-toggle-btn {
+  position: absolute;
+  right: 10px;
+  z-index: 4;
+  background: transparent;
+  border: none;
+  color: var(--slate-500);
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  padding: 4px;
 }
-.demo-badge-doctor { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-.demo-badge-staff { background: linear-gradient(135deg, #059669, #047857); }
-.demo-badge-patient { background: linear-gradient(135deg, #0284c7, #0369a1); }
-.demo-badge-admin { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
 
-.demo-persona-title {
-  font-size: 0.775rem;
+.pwd-toggle-btn:hover {
+  color: var(--slate-800);
+}
+
+.auth-switch-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  font-size: 0.8rem;
+  color: var(--slate-600);
+}
+
+.btn-inline-link {
+  background: none;
+  border: none;
+  color: var(--primary-600);
   font-weight: 700;
-  color: var(--slate-500);
-  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0;
 }
 
-.demo-person-name {
-  font-size: 0.95rem;
+.btn-inline-link:hover {
+  text-decoration: underline;
+}
+
+/* Role Selector Pills in Registration */
+.role-selector-header label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--slate-700);
+  margin-bottom: 6px;
+}
+
+.role-pill-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.role-tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  background: var(--slate-50);
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  font-size: 0.825rem;
+  font-weight: 700;
+  color: var(--slate-700);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.role-tab-btn:hover {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+}
+
+.role-tab-btn.active.role-patient {
+  background: #eef2ff;
+  border-color: #4f46e5;
+  color: #3730a3;
+}
+
+.role-tab-btn.active.role-doctor {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #075985;
+}
+
+.role-tab-btn.active.role-staff {
+  background: #f0fdfa;
+  border-color: #0d9488;
+  color: #115e59;
+}
+
+/* Verification Boxes */
+.constraint-verification-box {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--slate-200);
+  background: var(--slate-50);
+}
+
+.constraint-verification-box.box-doctor {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.constraint-verification-box.box-staff {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.constraint-verification-box.box-patient {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.verify-box-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.825rem;
+  font-weight: 800;
   color: var(--slate-900);
   margin-bottom: 4px;
 }
 
-.demo-person-desc {
-  font-size: 0.775rem;
+.verify-box-hint {
+  font-size: 0.74rem;
   color: var(--slate-600);
-  flex: 1;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  line-height: 1.4;
 }
 
-.demo-action-link {
+.verify-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.verify-input-row input {
+  flex: 1;
+}
+
+.btn-verify-lookup {
+  padding: 8px 14px;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-verify-lookup:hover:not(:disabled) {
+  background: #0369a1;
+}
+
+.btn-verify-lookup:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-staff-verify {
+  width: 100%;
+  margin-top: 8px;
+  background: #0f766e;
+}
+
+.btn-staff-verify:hover:not(:disabled) {
+  background: #115e59;
+}
+
+.sample-registry-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.7rem;
+  color: var(--slate-600);
+}
+
+.sample-chip-btn {
+  padding: 2px 8px;
+  background: #ffffff;
+  border: 1px solid var(--slate-300);
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--slate-800);
+  cursor: pointer;
+}
+
+.sample-chip-btn:hover {
+  border-color: var(--primary-600);
+  color: var(--primary-700);
+  background: var(--primary-50);
+}
+
+.verified-autofill-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #86efac;
+  border-left: 4px solid #16a34a;
+  border-radius: var(--radius-sm);
+}
+
+.autofill-badge-top {
   display: flex;
   align-items: center;
   gap: 6px;
+  color: #15803d;
   font-size: 0.775rem;
+  margin-bottom: 8px;
+}
+
+.autofill-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  font-size: 0.74rem;
+}
+
+.autofill-grid span {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--slate-500);
   font-weight: 700;
-  color: var(--primary-600);
+}
+
+.autofill-grid strong {
+  color: var(--slate-900);
+  font-weight: 700;
+}
+
+.two-col-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.inline-status {
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-left: auto;
+}
+.inline-status.ok { color: #15803d; }
+.inline-status.bad { color: #dc2626; }
+
+.constraint-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.constraint-checklist .met {
+  color: #15803d;
+}
+
+.auth-footer-note {
+  margin-top: auto;
+  padding-top: 18px;
+  text-align: center;
+  font-size: 0.725rem;
+  color: var(--slate-500);
 }
 
 /* ==========================================================================
@@ -663,20 +958,20 @@ textarea:focus {
   justify-content: center;
   gap: 8px;
   padding: 10px 18px;
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  background: linear-gradient(135deg, #0f766e, #0d9488);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-md);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
   transition: all 0.15s;
 }
 
 .btn-primary-action:hover:not(:disabled) {
-  background: linear-gradient(135deg, #1e40af, #1d4ed8);
-  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+  background: linear-gradient(135deg, #115e59, #0f766e);
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.35);
 }
 
 .btn-primary-action:disabled {
@@ -875,10 +1170,10 @@ textarea:focus {
 
 /* Solid background variants — white text (used in scan-level-avatar, edu-stage-box, etc.) */
 .level-0 { background: #15803d; color: #ffffff; border: 1px solid #166534; }
-.level-1 { background: #2563eb; color: #ffffff; border: 1px solid #1d4ed8; }
-.level-2 { background: #d97706; color: #ffffff; border: 1px solid #b45309; }
-.level-3 { background: #ea580c; color: #ffffff; border: 1px solid #c2410c; }
-.level-4 { background: #dc2626; color: #ffffff; border: 1px solid #b91c1c; }
+.level-1 { background: #1d4ed8; color: #ffffff; border: 1px solid #1e40af; }
+.level-2 { background: #b45309; color: #ffffff; border: 1px solid #92400e; }
+.level-3 { background: #c2410c; color: #ffffff; border: 1px solid #9a3412; }
+.level-4 { background: #b91c1c; color: #ffffff; border: 1px solid #991b1b; }
 
 .status-pill {
   display: inline-flex;
@@ -1146,8 +1441,8 @@ textarea:focus {
 
 .screening-workflow-layout {
   display: grid;
-  grid-template-columns: 440px 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(360px, 410px) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 
@@ -1155,6 +1450,7 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .workflow-card {
@@ -1210,12 +1506,14 @@ textarea:focus {
 
 .search-input-wrap svg {
   position: absolute;
-  left: 10px;
+  left: 12px;
   color: var(--slate-400);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .search-input-wrap input {
-  padding-left: 34px;
+  padding-left: 38px !important;
 }
 
 .patient-quick-picker-list {
@@ -1381,6 +1679,7 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .result-display-suite {
@@ -1430,8 +1729,14 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   background: #ffffff;
+  color: #0f172a;
   flex-shrink: 0;
 }
+
+.triage-banner.priority-urgent .banner-icon-area { color: #b91c1c; }
+.triage-banner.priority-high .banner-icon-area { color: #c2410c; }
+.triage-banner.priority-medium .banner-icon-area { color: #a16207; }
+.triage-banner.priority-routine .banner-icon-area { color: #15803d; }
 
 .banner-top {
   display: flex;
@@ -2240,7 +2545,7 @@ textarea:focus {
 }
 
 .patient-welcome-banner {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #115e59 60%, #0f766e 100%);
   color: #ffffff;
   border-radius: var(--radius-xl);
   padding: 32px;
@@ -3282,8 +3587,11 @@ textarea:focus {
    RESPONSIVE DESIGN
    ========================================================================== */
 @media (max-width: 960px) {
-  .login-screen-container {
+  .clinical-portal-layout {
     grid-template-columns: 1fr;
+  }
+  .login-form-card {
+    padding: 24px 20px;
   }
   .screening-workflow-layout {
     grid-template-columns: 1fr;
@@ -3293,6 +3601,11 @@ textarea:focus {
   }
   .admin-analytics-grid {
     grid-template-columns: 1fr;
+  }
+  .patient-welcome-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
 }
 
@@ -3318,22 +3631,23 @@ textarea:focus {
 }
 
 .eye-side-buttons {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 
 .eye-side-btn {
-  flex: 1;
-  padding: 9px 12px;
+  padding: 9px 6px;
   border: 2px solid var(--slate-200);
   border-radius: var(--radius-md);
   background: #ffffff;
   color: var(--slate-700);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
   text-align: center;
+  white-space: nowrap;
 }
 
 .eye-side-btn:hover {
@@ -3445,14 +3759,17 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .eye-box-badge {
-  font-size: 0.75rem;
+  font-size: 0.725rem;
   font-weight: 700;
-  padding: 4px 8px;
+  padding: 5px 6px;
   border-radius: var(--radius-sm);
   text-align: center;
+  white-space: nowrap;
 }
 
 .eye-box-badge.od-badge {
@@ -3468,13 +3785,21 @@ textarea:focus {
 }
 
 .mini-dropzone {
-  min-height: 120px !important;
-  padding: 12px !important;
+  min-height: 115px !important;
+  padding: 10px !important;
   text-align: center;
+  max-width: 100%;
+}
+
+.mini-dropzone .dropzone-preview-img {
+  max-width: 100%;
+  width: 100%;
+  max-height: 130px;
+  object-fit: cover;
 }
 
 .mini-dropzone .dropzone-prompt h5 {
-  font-size: 0.825rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--slate-800);
   margin-top: 4px;
@@ -3485,9 +3810,21 @@ textarea:focus {
   color: var(--slate-500);
 }
 
+.dual-staff-results-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dual-eye-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .dual-staff-results-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 

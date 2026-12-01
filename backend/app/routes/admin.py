@@ -84,7 +84,12 @@ def get_all_users(
             "name": u.name,
             "email": u.email,
             "role": u.role,
-            "patient_id": pat_id
+            "patient_id": pat_id,
+            "verified_status": u.verified_status,
+            "nmc_number": u.nmc_number,
+            "staff_license_id": u.staff_license_id,
+            "qualification": u.qualification,
+            "designation": u.designation
         })
     return result
 

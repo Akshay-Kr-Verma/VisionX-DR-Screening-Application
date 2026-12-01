@@ -66,32 +66,6 @@ function App() {
     setCurrentView(null);
   };
 
-  const handleQuickSwitchRole = async (targetRole) => {
-    const creds = {
-      admin: { email: "admin@visionx.com", password: "admin123" },
-      doctor: { email: "doctor@visionx.com", password: "doctor123" },
-      staff: { email: "staff@visionx.com", password: "staff123" },
-      patient: { email: "patient@visionx.com", password: "patient123" },
-    };
-
-    const targetCred = creds[targetRole];
-    if (!targetCred) return;
-
-    try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(targetCred),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        handleLogin(data.access_token, data.user);
-      }
-    } catch (e) {
-      console.error("Failed to switch demo persona:", e);
-    }
-  };
-
   if (!token || !user) {
     return <Login onLogin={handleLogin} />;
   }
@@ -102,9 +76,7 @@ function App() {
     <div className="app-shell">
       <Navbar
         user={user}
-        activeRole={effectiveRole}
         onLogout={handleLogout}
-        onQuickSwitchRole={handleQuickSwitchRole}
       />
 
       {/* ADMIN PERSONA VIEW SELECTOR */}

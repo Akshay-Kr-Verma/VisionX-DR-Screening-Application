@@ -224,6 +224,7 @@ export default function StaffDashboard({ token, onLogout }) {
           left: resLeft,
           primary: higherResult
         });
+        setDualEyeTab("all");
         setScreeningResult(higherResult);
         setScreenSuccess(
           `Bilateral retinal scan analyzed successfully! Patient routed to doctor triage with ${higherResult.priority} priority.`
@@ -429,16 +430,18 @@ export default function StaffDashboard({ token, onLogout }) {
                   <Eye size={15} /> Select Eye Being Scanned:
                 </label>
                 <div className="eye-side-buttons">
-                  {["Left Eye", "Right Eye", "Both Eyes"].map((side) => (
+                  {[
+                    { value: "Left Eye", label: "Left (OS)" },
+                    { value: "Right Eye", label: "Right (OD)" },
+                    { value: "Both Eyes", label: "Both Eyes" }
+                  ].map((item) => (
                     <button
-                      key={side}
+                      key={item.value}
                       type="button"
-                      className={`eye-side-btn ${eyeSide === side ? "active" : ""}`}
-                      onClick={() => setEyeSide(side)}
+                      className={`eye-side-btn ${eyeSide === item.value ? "active" : ""}`}
+                      onClick={() => setEyeSide(item.value)}
                     >
-                      {side === "Left Eye" && "👁 Left Eye"}
-                      {side === "Right Eye" && "👁 Right Eye"}
-                      {side === "Both Eyes" && "👁👁 Both Eyes"}
+                      {item.label}
                     </button>
                   ))}
                 </div>
@@ -449,7 +452,7 @@ export default function StaffDashboard({ token, onLogout }) {
                 <div className="dual-eye-dropzone-row">
                   {/* RIGHT EYE (OD) DROPZONE */}
                   <div className="single-eye-upload-box">
-                    <div className="eye-box-badge od-badge">👁 OD — Right Eye</div>
+                    <div className="eye-box-badge od-badge">OD — Right Eye</div>
                     <label htmlFor="rightEyeFileInput" className="fundus-dropzone mini-dropzone">
                       {rightPreviewUrl ? (
                         <div className="preview-wrap">
@@ -475,7 +478,7 @@ export default function StaffDashboard({ token, onLogout }) {
 
                   {/* LEFT EYE (OS) DROPZONE */}
                   <div className="single-eye-upload-box">
-                    <div className="eye-box-badge os-badge">👁 OS — Left Eye</div>
+                    <div className="eye-box-badge os-badge">OS — Left Eye</div>
                     <label htmlFor="leftEyeFileInput" className="fundus-dropzone mini-dropzone">
                       {leftPreviewUrl ? (
                         <div className="preview-wrap">
@@ -588,8 +591,34 @@ export default function StaffDashboard({ token, onLogout }) {
 
                 {/* DUAL EYE RESULT VISUALIZERS IF BILATERAL */}
                 {dualResults && (dualResults.right || dualResults.left) ? (
-                  <div className="dual-staff-results-grid">
-                    {dualResults.right && (
+                  <div className="dual-staff-results-stack">
+                    {dualResults.right && dualResults.left && (
+                      <div className="dual-eye-view-tabs">
+                        <button
+                          type="button"
+                          className={`tab-btn-mini ${dualEyeTab === "all" ? "active" : ""}`}
+                          onClick={() => setDualEyeTab("all")}
+                        >
+                          Both Eyes (Stacked)
+                        </button>
+                        <button
+                          type="button"
+                          className={`tab-btn-mini ${dualEyeTab === "od" ? "active" : ""}`}
+                          onClick={() => setDualEyeTab("od")}
+                        >
+                          OD — Right Eye (Level {dualResults.right.severity_level})
+                        </button>
+                        <button
+                          type="button"
+                          className={`tab-btn-mini ${dualEyeTab === "os" ? "active" : ""}`}
+                          onClick={() => setDualEyeTab("os")}
+                        >
+                          OS — Left Eye (Level {dualResults.left.severity_level})
+                        </button>
+                      </div>
+                    )}
+
+                    {dualResults.right && (dualEyeTab === "all" || dualEyeTab === "od") && (
                       <div className="results-card">
                         <div className="results-card-header">
                           <Eye size={18} />
@@ -607,7 +636,7 @@ export default function StaffDashboard({ token, onLogout }) {
                         />
                       </div>
                     )}
-                    {dualResults.left && (
+                    {dualResults.left && (dualEyeTab === "all" || dualEyeTab === "os") && (
                       <div className="results-card">
                         <div className="results-card-header">
                           <Eye size={18} />

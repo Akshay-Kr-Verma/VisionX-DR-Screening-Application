@@ -26,7 +26,20 @@ def migrate():
     cols_to_add_patients = [
         ("name", "VARCHAR(150) NULL"),
         ("diabetes_type", "VARCHAR(50) NULL"),
-        ("medical_history", "TEXT NULL")
+        ("medical_history", "TEXT NULL"),
+        ("aadhaar_number", "VARCHAR(30) NULL"),
+        ("abha_id", "VARCHAR(50) NULL")
+    ]
+
+    cols_to_add_users = [
+        ("nmc_number", "VARCHAR(100) NULL"),
+        ("medical_council", "VARCHAR(150) NULL"),
+        ("qualification", "VARCHAR(150) NULL"),
+        ("specialization", "VARCHAR(150) NULL"),
+        ("staff_license_id", "VARCHAR(100) NULL"),
+        ("hospital_facility_id", "VARCHAR(100) NULL"),
+        ("designation", "VARCHAR(100) NULL"),
+        ("verified_status", "VARCHAR(50) DEFAULT 'VERIFIED'")
     ]
 
     with engine.begin() as conn:
@@ -41,6 +54,12 @@ def migrate():
             if col_name not in curr_pat:
                 print(f"Adding column '{col_name}' to patients...")
                 conn.execute(text(f"ALTER TABLE patients ADD COLUMN {col_name} {col_type}"))
+
+        curr_usr = [r[0] for r in conn.execute(text("DESCRIBE users")).fetchall()]
+        for col_name, col_type in cols_to_add_users:
+            if col_name not in curr_usr:
+                print(f"Adding column '{col_name}' to users...")
+                conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}"))
 
         try:
             conn.execute(text("ALTER TABLE patients MODIFY COLUMN user_id INT NULL"))

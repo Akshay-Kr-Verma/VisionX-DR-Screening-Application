@@ -167,7 +167,9 @@ def get_my_profile(
                 else None
             ),
             "diabetes_type": p.diabetes_type,
-            "medical_history": p.medical_history
+            "medical_history": p.medical_history,
+            "aadhaar_number": p.aadhaar_number,
+            "abha_id": p.abha_id
         }
 
     return {
@@ -175,5 +177,13 @@ def get_my_profile(
         "name": current_user.name,
         "email": current_user.email,
         "role": current_user.role,
+        "verified_status": current_user.verified_status,
+        "qualification": current_user.qualification,
+        "specialization": current_user.specialization,
+        "medical_council": current_user.medical_council,
+        "nmc_number": current_user.nmc_number,
+        "designation": current_user.designation,
+        "staff_license_id": current_user.staff_license_id,
+        "hospital_facility_id": current_user.hospital_facility_id,
         "patient": patient_data
     }

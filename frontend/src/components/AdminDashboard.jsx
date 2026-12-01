@@ -425,7 +425,7 @@ export default function AdminDashboard({ token }) {
                     <th>Full Name</th>
                     <th>Email Address</th>
                     <th>Role & Permissions</th>
-                    <th>Linked Patient ID</th>
+                    <th>Registry / Patient ID</th>
                     <th>Change Role</th>
                     <th>Actions</th>
                   </tr>
@@ -441,7 +441,17 @@ export default function AdminDashboard({ token }) {
                           {u.role.toUpperCase()}
                         </span>
                       </td>
-                      <td>{u.patient_id || "-"}</td>
+                      <td>
+                        {u.nmc_number ? (
+                          <span className="patient-id-badge">NMC: {u.nmc_number}</span>
+                        ) : u.staff_license_id ? (
+                          <span className="patient-id-badge">AHPC: {u.staff_license_id}</span>
+                        ) : u.patient_id ? (
+                          <span className="patient-id-badge">{u.patient_id}</span>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
                       <td>
                         <select
                           value={u.role}
