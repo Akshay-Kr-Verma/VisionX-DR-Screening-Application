@@ -1,4 +1,6 @@
 import os
+import io
+import base64
 import uuid
 import numpy as np
 import torch
@@ -263,6 +265,15 @@ def predict_with_gradcam(image: Image.Image, save_files: bool = True):
     gradcam_url = None
     saved_fundus_path = None
     saved_gradcam_path = None
+    image_b64 = None
+    gradcam_b64 = None
+
+    def _encode_b64(pil_im: Image.Image, max_dim: int = 512, quality: int = 85) -> str:
+        copy_im = pil_im.copy()
+        copy_im.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        copy_im.save(buf, format="JPEG", quality=quality)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
 
     if save_files:
         uid = uuid.uuid4().hex[:12]
@@ -274,6 +285,9 @@ def predict_with_gradcam(image: Image.Image, save_files: bool = True):
 
         image_rgb.save(saved_fundus_path, "JPEG", quality=92)
         overlay_img.save(saved_gradcam_path, "JPEG", quality=92)
+
+        image_b64 = _encode_b64(image_rgb)
+        gradcam_b64 = _encode_b64(overlay_img)
 
         fundus_url = f"/uploads/fundus/{fundus_filename}"
         gradcam_url = f"/uploads/gradcam/{gradcam_filename}"
@@ -292,5 +306,7 @@ def predict_with_gradcam(image: Image.Image, save_files: bool = True):
         "image_path": fundus_url,
         "gradcam_path": gradcam_url,
         "saved_fundus_path": saved_fundus_path,
-        "saved_gradcam_path": saved_gradcam_path
+        "saved_gradcam_path": saved_gradcam_path,
+        "image_b64": image_b64,
+        "gradcam_b64": gradcam_b64
     }

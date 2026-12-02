@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, Float, DateTime, Text, ForeignKey
+from sqlalchemy.dialects.mysql import MEDIUMTEXT
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
@@ -33,6 +34,16 @@ class Screening(Base):
 
     gradcam_path = Column(
         String(500),
+        nullable=True
+    )
+
+    image_b64 = Column(
+        Text().with_variant(MEDIUMTEXT, "mysql"),
+        nullable=True
+    )
+
+    gradcam_b64 = Column(
+        Text().with_variant(MEDIUMTEXT, "mysql"),
         nullable=True
     )
 

@@ -12,6 +12,8 @@ def migrate():
     cols_to_add_screenings = [
         ("image_path", "VARCHAR(500) NULL"),
         ("gradcam_path", "VARCHAR(500) NULL"),
+        ("image_b64", "MEDIUMTEXT NULL"),
+        ("gradcam_b64", "MEDIUMTEXT NULL"),
         ("severity_level", "INT DEFAULT 0"),
         ("priority", "VARCHAR(20) DEFAULT 'ROUTINE'"),
         ("status", "VARCHAR(50) DEFAULT 'PENDING_REVIEW'"),

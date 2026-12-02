@@ -1,11 +1,13 @@
 
 import os
+import base64
 
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from sqlalchemy.orm import Session
 
-from app.database.database import Base, engine
+from app.database.database import Base, engine, get_db
 
 from app.models.user import User
 from app.models.patient import Patient
@@ -98,14 +100,55 @@ app.add_middleware(
 
 
 # --------------------------------------------------
-# Serve uploaded images
+# Serve uploaded & DB-persisted fundus / Grad-CAM images
 # --------------------------------------------------
 
-app.mount(
-    "/uploads",
-    StaticFiles(directory=UPLOAD_DIR),
-    name="uploads"
-)
+@app.get("/uploads/{folder}/{filename}")
+def serve_uploaded_image(
+    folder: str,
+    filename: str,
+    db: Session = Depends(get_db)
+):
+    if folder not in ("fundus", "gradcam"):
+        raise HTTPException(status_code=404, detail="Invalid upload directory")
+
+    safe_name = os.path.basename(filename)
+    local_path = os.path.join(UPLOAD_DIR, folder, safe_name)
+
+    if os.path.exists(local_path):
+        return FileResponse(
+            local_path,
+            media_type="image/jpeg",
+            headers={"Cache-Control": "public, max-age=86400"}
+        )
+
+    # Fallback to persistent image stored in TiDB Cloud (survives Render restarts/sleep)
+    url_path = f"/uploads/{folder}/{safe_name}"
+    if folder == "fundus":
+        screening = db.query(Screening).filter(Screening.image_path == url_path).first()
+        b64_data = screening.image_b64 if screening else None
+    else:
+        screening = db.query(Screening).filter(Screening.gradcam_path == url_path).first()
+        b64_data = screening.gradcam_b64 if screening else None
+
+    if not b64_data:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    raw_bytes = base64.b64decode(b64_data)
+
+    # Cache back onto container disk for faster subsequent reads
+    try:
+        os.makedirs(os.path.dirname(local_path), exist_ok=True)
+        with open(local_path, "wb") as f:
+            f.write(raw_bytes)
+    except Exception:
+        pass
+
+    return Response(
+        content=raw_bytes,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
 
 
 # --------------------------------------------------

@@ -1,4 +1,6 @@
 import os
+import io
+import base64
 import random
 from datetime import datetime
 from PIL import Image, ImageDraw, ImageFilter
@@ -8,7 +10,7 @@ from app.models.user import User
 from app.models.patient import Patient
 from app.models.screening import Screening
 from app.services.auth_service import hash_password
-from app.services.ml_service import predict_with_gradcam
+from app.services.ml_service import predict_with_gradcam, FUNDUS_DIR, GRADCAM_DIR
 
 
 def _generate_synthetic_fundus(severity=0, seed=42):
@@ -233,6 +235,8 @@ def ensure_seed_data():
                         image_filename=image_filename,
                         image_path=ml_res["image_path"],
                         gradcam_path=ml_res["gradcam_path"],
+                        image_b64=ml_res.get("image_b64"),
+                        gradcam_b64=ml_res.get("gradcam_b64"),
                         prediction=pred,
                         confidence=ml_res["confidence"],
                         severity_level=sev,
@@ -251,6 +255,48 @@ def ensure_seed_data():
                     print(f"[Seed] Notice generating sample screening: {ex}")
             db.commit()
             print("[Seed] Sample retinal screenings seeded successfully.")
+        else:
+            # Ensure existing screenings have persistent image_b64 & gradcam_b64 in DB
+            missing_imgs = db.query(Screening).filter(
+                (Screening.image_b64 == None) | (Screening.gradcam_b64 == None)
+            ).all()
+            if missing_imgs:
+                print(f"[Seed] Backfilling persistent DB images for {len(missing_imgs)} screenings...")
+                for idx, s in enumerate(missing_imgs):
+                    try:
+                        # Try reading from local disk first
+                        f_name = os.path.basename(s.image_path) if s.image_path else None
+                        g_name = os.path.basename(s.gradcam_path) if s.gradcam_path else None
+                        f_disk = os.path.join(FUNDUS_DIR, f_name) if f_name else None
+                        g_disk = os.path.join(GRADCAM_DIR, g_name) if g_name else None
+
+                        if f_disk and os.path.exists(f_disk) and g_disk and os.path.exists(g_disk):
+                            if not s.image_b64:
+                                with Image.open(f_disk) as im:
+                                    im = im.convert("RGB")
+                                    im.thumbnail((512, 512), Image.Resampling.LANCZOS)
+                                    buf = io.BytesIO()
+                                    im.save(buf, format="JPEG", quality=85)
+                                    s.image_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+                            if not s.gradcam_b64:
+                                with Image.open(g_disk) as gim:
+                                    gim = gim.convert("RGB")
+                                    gim.thumbnail((512, 512), Image.Resampling.LANCZOS)
+                                    buf2 = io.BytesIO()
+                                    gim.save(buf2, format="JPEG", quality=85)
+                                    s.gradcam_b64 = base64.b64encode(buf2.getvalue()).decode("ascii")
+                        else:
+                            # Cloud container lacks local files: regenerate synthetic retinal image + Grad-CAM
+                            synth = _generate_synthetic_fundus(severity=s.severity_level or 0, seed=300 + s.id + idx)
+                            ml_res = predict_with_gradcam(synth, save_files=True)
+                            s.image_path = ml_res["image_path"]
+                            s.gradcam_path = ml_res["gradcam_path"]
+                            s.image_b64 = ml_res["image_b64"]
+                            s.gradcam_b64 = ml_res["gradcam_b64"]
+                    except Exception as ex:
+                        print(f"[Seed] Notice backfilling screening #{s.id}: {ex}")
+                db.commit()
+                print("[Seed] Backfilled screening images cleanly.")
 
     except Exception as e:
         db.rollback()
