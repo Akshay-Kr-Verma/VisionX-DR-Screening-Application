@@ -1,6 +1,8 @@
 
 import os
 import base64
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Depends, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,15 +24,19 @@ from app.dependencies.auth import get_current_user
 from app.services.seed_service import ensure_seed_data
 
 
-# --------------------------------------------------
-# Database table initialization & demo seeding
-# --------------------------------------------------
+def _background_startup_tasks():
+    try:
+        Base.metadata.create_all(bind=engine)
+        ensure_seed_data()
+    except Exception as _seed_err:
+        print(f"[Startup] Warning during seed check: {_seed_err}")
 
-Base.metadata.create_all(bind=engine)
-try:
-    ensure_seed_data()
-except Exception as _seed_err:
-    print(f"[Startup] Warning during seed check: {_seed_err}")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Run DB check/seeding in background so uvicorn binds $PORT immediately
+    threading.Thread(target=_background_startup_tasks, daemon=True).start()
+    yield
 
 
 # --------------------------------------------------
@@ -58,7 +64,8 @@ app = FastAPI(
         "Screening Application with Explainability (Grad-CAM) "
         "and Role-Based Healthcare Portals"
     ),
-    version="2.0.0"
+    version="2.0.0",
+    lifespan=lifespan
 )
 
 

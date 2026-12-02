@@ -256,11 +256,13 @@ def ensure_seed_data():
             db.commit()
             print("[Seed] Sample retinal screenings seeded successfully.")
         else:
-            # Ensure existing screenings have persistent image_b64 & gradcam_b64 in DB
-            missing_imgs = db.query(Screening).filter(
+            # Fast ID-only check so we don't load MEDIUMTEXT blobs needlessly
+            missing_ids = db.query(Screening.id).filter(
                 (Screening.image_b64 == None) | (Screening.gradcam_b64 == None)
             ).all()
-            if missing_imgs:
+            if missing_ids:
+                ids_list = [row[0] for row in missing_ids]
+                missing_imgs = db.query(Screening).filter(Screening.id.in_(ids_list)).all()
                 print(f"[Seed] Backfilling persistent DB images for {len(missing_imgs)} screenings...")
                 for idx, s in enumerate(missing_imgs):
                     try:

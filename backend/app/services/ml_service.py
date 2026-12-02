@@ -2,6 +2,7 @@ import os
 import io
 import base64
 import uuid
+import threading
 import numpy as np
 import torch
 import torch.nn as nn
@@ -109,31 +110,38 @@ transform = transforms.Compose([
 ])
 
 # --------------------------------------------------
-# Create EfficientNet-B0 Model
+# Lazy / Thread-Safe EfficientNet-B0 Model Loader
 # --------------------------------------------------
 
-model = models.efficientnet_b0(weights=None)
-model.classifier[1] = nn.Linear(
-    model.classifier[1].in_features,
-    5
-)
+_model = None
+_model_lock = threading.Lock()
 
-if not os.path.exists(MODEL_PATH):
-    raise FileNotFoundError(
-        f"Model file not found at: {MODEL_PATH}"
-    )
 
-checkpoint = torch.load(
-    MODEL_PATH,
-    map_location=device
-)
-
-if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
-    checkpoint = checkpoint["state_dict"]
-
-model.load_state_dict(checkpoint)
-model.to(device)
-model.eval()
+def get_model():
+    global _model
+    if _model is None:
+        with _model_lock:
+            if _model is None:
+                if not os.path.exists(MODEL_PATH):
+                    raise FileNotFoundError(
+                        f"Model file not found at: {MODEL_PATH}"
+                    )
+                m = models.efficientnet_b0(weights=None)
+                m.classifier[1] = nn.Linear(
+                    m.classifier[1].in_features,
+                    5
+                )
+                checkpoint = torch.load(
+                    MODEL_PATH,
+                    map_location=device
+                )
+                if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
+                    checkpoint = checkpoint["state_dict"]
+                m.load_state_dict(checkpoint)
+                m.to(device)
+                m.eval()
+                _model = m
+    return _model
 
 # --------------------------------------------------
 # Colormap Helper (JET pure numpy)
@@ -154,11 +162,12 @@ def apply_jet_colormap(heatmap: np.ndarray) -> np.ndarray:
 # --------------------------------------------------
 
 def predict_image(image: Image.Image):
+    active_model = get_model()
     image = image.convert("RGB")
     input_tensor = transform(image).unsqueeze(0).to(device)
 
     with torch.no_grad():
-        outputs = model(input_tensor)
+        outputs = active_model(input_tensor)
         probabilities = torch.softmax(outputs, dim=1)
         confidence, predicted_class = torch.max(probabilities, dim=1)
 
@@ -199,12 +208,13 @@ def predict_with_gradcam(image: Image.Image, save_files: bool = True):
         gradients = grad_out[0]
 
     # Target last convolutional block in EfficientNet-B0
-    target_layer = model.features[-1]
+    active_model = get_model()
+    target_layer = active_model.features[-1]
     h_fwd = target_layer.register_forward_hook(forward_hook)
     h_bwd = target_layer.register_full_backward_hook(backward_hook)
 
-    model.zero_grad()
-    outputs = model(input_tensor)
+    active_model.zero_grad()
+    outputs = active_model(input_tensor)
     probabilities = torch.softmax(outputs, dim=1)
 
     confidence, predicted_class = torch.max(probabilities, dim=1)
